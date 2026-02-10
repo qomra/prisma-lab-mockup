@@ -712,36 +712,112 @@ function ScreeningStep() {
 
 // Step 4: Data Extraction
 function ExtractionStep() {
+  const extractionFields = [
+    { category: "Study Info", fields: ["Study ID", "First Author", "Year", "Country", "Journal"] },
+    { category: "Study Design", fields: ["Study Type", "Clinical Phase", "Randomization", "Blinding", "Multi-center"] },
+    { category: "Sample", fields: ["Sample Size (n)", "Age Range", "% Female", "Inclusion Criteria", "Exclusion Criteria"] },
+    { category: "Intervention", fields: ["Intervention", "Dose/Protocol", "Duration", "Comparator", "Control Type"] },
+    { category: "Outcomes", fields: ["Primary Outcome", "Secondary Outcomes", "Follow-up Duration", "Adverse Events"] },
+    { category: "Results", fields: ["Effect Size", "95% CI", "P-value", "NNT/NNH"] },
+    { category: "Quality", fields: ["Funding Source", "COI Declared", "Registration #", "Limitations"] },
+  ];
+
+  const studies = [
+    {
+      id: "Smith 2023",
+      design: "RCT Phase 3",
+      country: "USA, EU",
+      n: 500,
+      ageRange: "45-70",
+      intervention: "Semaglutide 2.4mg weekly",
+      comparator: "Placebo",
+      followUp: "68 weeks",
+      primaryOutcome: "HbA1c change",
+      effectSize: "-1.5%",
+      ci: "[-1.8, -1.2]",
+      pValue: "<0.001",
+      funding: "Novo Nordisk",
+    },
+    {
+      id: "Johnson 2022",
+      design: "RCT Phase 3",
+      country: "USA",
+      n: 320,
+      ageRange: "40-65",
+      intervention: "Semaglutide 1.0mg weekly",
+      comparator: "Placebo",
+      followUp: "52 weeks",
+      primaryOutcome: "HbA1c change",
+      effectSize: "-1.2%",
+      ci: "[-1.5, -0.9]",
+      pValue: "<0.001",
+      funding: "NIH Grant",
+    },
+    {
+      id: "Williams 2023",
+      design: "RCT Phase 4",
+      country: "UK, Germany",
+      n: 750,
+      ageRange: "35-75",
+      intervention: "Semaglutide 2.4mg weekly",
+      comparator: "Liraglutide 1.8mg",
+      followUp: "104 weeks",
+      primaryOutcome: "Weight loss",
+      effectSize: "-5.3kg",
+      ci: "[-6.1, -4.5]",
+      pValue: "<0.001",
+      funding: "Novo Nordisk",
+    },
+  ];
+
   return (
     <div className="p-6 space-y-6">
       {/* Extraction Template */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center justify-between mb-4">
           <h3 className="text-lg font-semibold text-gray-900">Extraction Template</h3>
-          <button className="text-sm text-primary-600 hover:underline flex items-center gap-1">
-            <Plus className="w-4 h-4" />
-            Add Field
-          </button>
+          <div className="flex items-center gap-2">
+            <button className="text-sm text-gray-600 hover:underline">Load Template</button>
+            <button className="text-sm text-primary-600 hover:underline flex items-center gap-1">
+              <Plus className="w-4 h-4" />
+              Add Field
+            </button>
+          </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-4">
+        <div className="space-y-4">
+          {extractionFields.map((group) => (
+            <div key={group.category}>
+              <h4 className="text-sm font-medium text-gray-700 mb-2">{group.category}</h4>
+              <div className="flex flex-wrap gap-2">
+                {group.fields.map((field) => (
+                  <label key={field} className="flex items-center gap-2 px-3 py-1.5 bg-gray-50 rounded-lg text-sm">
+                    <input type="checkbox" defaultChecked className="rounded text-primary-600" />
+                    {field}
+                  </label>
+                ))}
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Study Type Legend */}
+      <div className="bg-white rounded-xl border border-gray-200 p-4">
+        <h4 className="text-sm font-medium text-gray-700 mb-3">Study Type Classification</h4>
+        <div className="flex flex-wrap gap-3">
           {[
-            "Study ID",
-            "First Author",
-            "Year",
-            "Country",
-            "Study Design",
-            "Sample Size",
-            "Population",
-            "Intervention",
-            "Comparator",
-            "Primary Outcome",
-            "Follow-up Duration",
-            "Funding Source",
-          ].map((field) => (
-            <div key={field} className="flex items-center gap-2 p-2 bg-gray-50 rounded">
-              <input type="checkbox" defaultChecked className="rounded text-primary-600" />
-              <span className="text-sm text-gray-700">{field}</span>
+            { type: "RCT", color: "green", desc: "Randomized Controlled Trial" },
+            { type: "Cohort", color: "blue", desc: "Prospective/Retrospective" },
+            { type: "Case-Control", color: "purple", desc: "Observational" },
+            { type: "Animal", color: "orange", desc: "Preclinical in vivo" },
+            { type: "In Vitro", color: "yellow", desc: "Cell/tissue studies" },
+          ].map((item) => (
+            <div key={item.type} className="flex items-center gap-2">
+              <span className={`px-2 py-0.5 rounded text-xs font-medium bg-${item.color}-100 text-${item.color}-800`}>
+                {item.type}
+              </span>
+              <span className="text-xs text-gray-500">{item.desc}</span>
             </div>
           ))}
         </div>
@@ -750,7 +826,10 @@ function ExtractionStep() {
       {/* Extracted Data Table */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         <div className="p-4 bg-gray-50 border-b border-gray-200 flex items-center justify-between">
-          <h3 className="font-semibold text-gray-900">Extracted Data</h3>
+          <div>
+            <h3 className="font-semibold text-gray-900">Extracted Data</h3>
+            <p className="text-sm text-gray-500">3 studies imported, 3 extracted</p>
+          </div>
           <div className="flex items-center gap-2">
             <button className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-1">
               <Sparkles className="w-4 h-4" />
@@ -763,60 +842,71 @@ function ExtractionStep() {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full">
+          <table className="w-full text-sm">
             <thead className="bg-gray-50 border-b border-gray-200">
               <tr>
-                {["Study", "Year", "N", "Intervention", "Comparator", "Primary Outcome", "Effect Size"].map(
-                  (header) => (
-                    <th key={header} className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">
-                      {header}
-                    </th>
-                  )
-                )}
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase sticky left-0 bg-gray-50">Study</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Design</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Country</th>
+                <th className="px-4 py-3 text-center text-xs font-medium text-gray-500 uppercase">N</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Age</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Intervention</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Comparator</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Follow-up</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Outcome</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Effect</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">95% CI</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">P</th>
+                <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase">Funding</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {[
-                {
-                  study: "Smith et al.",
-                  year: "2023",
-                  n: "500",
-                  intervention: "Semaglutide 2.4mg",
-                  comparator: "Placebo",
-                  outcome: "HbA1c change",
-                  effect: "-1.5% (95% CI: -1.8, -1.2)",
-                },
-                {
-                  study: "Johnson et al.",
-                  year: "2022",
-                  n: "320",
-                  intervention: "Semaglutide 1.0mg",
-                  comparator: "Placebo",
-                  outcome: "HbA1c change",
-                  effect: "-1.2% (95% CI: -1.5, -0.9)",
-                },
-                {
-                  study: "Williams et al.",
-                  year: "2023",
-                  n: "750",
-                  intervention: "Semaglutide 2.4mg",
-                  comparator: "Liraglutide",
-                  outcome: "Weight loss",
-                  effect: "-5.3kg (95% CI: -6.1, -4.5)",
-                },
-              ].map((row, i) => (
-                <tr key={i} className="hover:bg-gray-50">
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{row.study}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{row.year}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{row.n}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{row.intervention}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{row.comparator}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{row.outcome}</td>
-                  <td className="px-4 py-3 text-sm text-gray-600">{row.effect}</td>
+              {studies.map((study) => (
+                <tr key={study.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium text-gray-900 sticky left-0 bg-white">{study.id}</td>
+                  <td className="px-4 py-3">
+                    <span className="px-2 py-0.5 rounded text-xs font-medium bg-green-100 text-green-800">
+                      {study.design}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-gray-600">{study.country}</td>
+                  <td className="px-4 py-3 text-center font-medium">{study.n}</td>
+                  <td className="px-4 py-3 text-gray-600">{study.ageRange}</td>
+                  <td className="px-4 py-3 text-gray-600">{study.intervention}</td>
+                  <td className="px-4 py-3 text-gray-600">{study.comparator}</td>
+                  <td className="px-4 py-3 text-gray-600">{study.followUp}</td>
+                  <td className="px-4 py-3 text-gray-600">{study.primaryOutcome}</td>
+                  <td className="px-4 py-3 font-medium text-primary-600">{study.effectSize}</td>
+                  <td className="px-4 py-3 text-gray-500">{study.ci}</td>
+                  <td className="px-4 py-3 text-gray-600">{study.pValue}</td>
+                  <td className="px-4 py-3 text-gray-500 text-xs">{study.funding}</td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+      </div>
+
+      {/* Sample Size Analysis */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Sample Size Summary</h3>
+        <div className="grid grid-cols-4 gap-4">
+          <div className="text-center p-4 bg-gray-50 rounded-lg">
+            <p className="text-3xl font-bold text-gray-900">1,570</p>
+            <p className="text-sm text-gray-500">Total participants</p>
+          </div>
+          <div className="text-center p-4 bg-gray-50 rounded-lg">
+            <p className="text-3xl font-bold text-gray-900">523</p>
+            <p className="text-sm text-gray-500">Mean per study</p>
+          </div>
+          <div className="text-center p-4 bg-gray-50 rounded-lg">
+            <p className="text-3xl font-bold text-gray-900">320-750</p>
+            <p className="text-sm text-gray-500">Range</p>
+          </div>
+          <div className="text-center p-4 bg-green-50 rounded-lg">
+            <p className="text-3xl font-bold text-green-600">Adequate</p>
+            <p className="text-sm text-gray-500">Statistical power</p>
+          </div>
         </div>
       </div>
     </div>
@@ -826,48 +916,103 @@ function ExtractionStep() {
 // Step 5: Quality Assessment
 function QualityStep() {
   const domains = [
-    { name: "Random sequence generation", rating: "low" },
-    { name: "Allocation concealment", rating: "low" },
-    { name: "Blinding of participants", rating: "low" },
-    { name: "Blinding of outcome assessment", rating: "unclear" },
-    { name: "Incomplete outcome data", rating: "low" },
-    { name: "Selective reporting", rating: "high" },
-    { name: "Other bias", rating: "low" },
+    { name: "Randomization", fullName: "Random sequence generation" },
+    { name: "Allocation", fullName: "Allocation concealment" },
+    { name: "Blinding-P", fullName: "Blinding of participants/personnel" },
+    { name: "Blinding-O", fullName: "Blinding of outcome assessment" },
+    { name: "Incomplete", fullName: "Incomplete outcome data" },
+    { name: "Selective", fullName: "Selective reporting" },
+    { name: "Other", fullName: "Other bias" },
+  ];
+
+  const studies = [
+    { id: "Smith 2023", design: "RCT", n: 500, ratings: ["low", "low", "low", "low", "low", "low", "low"], overall: "Low risk" },
+    { id: "Johnson 2022", design: "RCT", n: 320, ratings: ["low", "low", "low", "unclear", "low", "high", "low"], overall: "Some concerns" },
+    { id: "Williams 2023", design: "RCT", n: 750, ratings: ["low", "low", "low", "low", "unclear", "low", "low"], overall: "Low risk" },
   ];
 
   return (
     <div className="p-6 space-y-6">
-      {/* Risk of Bias Tool Selection */}
+      {/* Level of Evidence Pyramid */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">Assessment Tool</h3>
-        <div className="flex gap-3">
-          {[
-            { id: "rob2", name: "Cochrane RoB 2.0", selected: true },
-            { id: "robins", name: "ROBINS-I", selected: false },
-            { id: "newcastle", name: "Newcastle-Ottawa", selected: false },
-          ].map((tool) => (
-            <button
-              key={tool.id}
-              className={`px-4 py-2 rounded-lg border-2 transition-all ${
-                tool.selected
-                  ? "border-primary-500 bg-primary-50 text-primary-700"
-                  : "border-gray-200 hover:border-gray-300"
-              }`}
-            >
-              {tool.name}
-            </button>
-          ))}
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Level of Evidence - Your Studies</h3>
+        <div className="flex gap-8">
+          {/* Pyramid */}
+          <div className="flex-1">
+            <div className="relative max-w-md mx-auto">
+              {[
+                { level: "1a", name: "SR of RCTs", count: 0, color: "bg-green-600", width: "40%" },
+                { level: "1b", name: "Individual RCTs", count: 3, color: "bg-green-500", width: "55%", active: true },
+                { level: "2", name: "Cohort Studies", count: 0, color: "bg-blue-500", width: "70%" },
+                { level: "3", name: "Case-Control", count: 0, color: "bg-purple-500", width: "85%" },
+                { level: "4", name: "Case Series", count: 0, color: "bg-orange-500", width: "95%" },
+                { level: "5", name: "Expert Opinion", count: 0, color: "bg-gray-400", width: "100%" },
+              ].map((item, i) => (
+                <div key={item.level} className="flex items-center gap-3 mb-2">
+                  <div
+                    className={`h-10 ${item.color} ${item.active ? "ring-2 ring-primary-500 ring-offset-2" : ""} rounded flex items-center justify-center text-white text-sm font-medium transition-all`}
+                    style={{ width: item.width }}
+                  >
+                    <span className="mr-2">{item.level}</span>
+                    {item.name}
+                    {item.count > 0 && (
+                      <span className="ml-2 px-2 py-0.5 bg-white/20 rounded-full text-xs">
+                        {item.count} studies
+                      </span>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* Summary */}
+          <div className="w-64 space-y-3">
+            <div className="p-4 bg-green-50 border border-green-200 rounded-lg">
+              <p className="text-sm font-medium text-green-800">All 3 studies are RCTs</p>
+              <p className="text-xs text-green-600 mt-1">Highest level of primary evidence</p>
+            </div>
+            <div className="p-4 bg-gray-50 rounded-lg">
+              <p className="text-sm font-medium text-gray-700">Clinical Phases</p>
+              <div className="mt-2 space-y-1">
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">Phase 3</span>
+                  <span className="font-medium">2 studies</span>
+                </div>
+                <div className="flex justify-between text-sm">
+                  <span className="text-gray-600">Phase 4</span>
+                  <span className="font-medium">1 study</span>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Risk of Bias Summary */}
+      {/* Risk of Bias Tool Selection */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
         <div className="flex items-center justify-between mb-4">
-          <h3 className="text-lg font-semibold text-gray-900">Risk of Bias Summary</h3>
-          <button className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-1">
-            <Sparkles className="w-4 h-4" />
-            AI Assess All
-          </button>
+          <h3 className="text-lg font-semibold text-gray-900">Risk of Bias Assessment</h3>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-gray-500">Tool:</span>
+            {[
+              { id: "rob2", name: "Cochrane RoB 2.0", selected: true, desc: "For RCTs" },
+              { id: "robins", name: "ROBINS-I", selected: false, desc: "For non-randomized" },
+              { id: "syrcle", name: "SYRCLE", selected: false, desc: "For animal studies" },
+            ].map((tool) => (
+              <button
+                key={tool.id}
+                className={`px-3 py-1.5 rounded-lg text-sm transition-all ${
+                  tool.selected
+                    ? "bg-primary-600 text-white"
+                    : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                }`}
+                title={tool.desc}
+              >
+                {tool.name}
+              </button>
+            ))}
+          </div>
         </div>
 
         {/* Traffic Light Table */}
@@ -876,36 +1021,53 @@ function QualityStep() {
             <thead>
               <tr className="border-b border-gray-200">
                 <th className="px-4 py-3 text-left text-sm font-medium text-gray-700">Study</th>
+                <th className="px-4 py-3 text-center text-sm font-medium text-gray-700">Design</th>
+                <th className="px-4 py-3 text-center text-sm font-medium text-gray-700">N</th>
                 {domains.map((d) => (
-                  <th key={d.name} className="px-2 py-3 text-center">
-                    <div className="w-8 h-8 mx-auto flex items-center justify-center" title={d.name}>
-                      <span className="text-xs text-gray-500">{d.name.substring(0, 2)}</span>
-                    </div>
+                  <th key={d.name} className="px-2 py-3 text-center" title={d.fullName}>
+                    <span className="text-xs text-gray-500 block">{d.name}</span>
                   </th>
                 ))}
                 <th className="px-4 py-3 text-center text-sm font-medium text-gray-700">Overall</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-200">
-              {["Smith 2023", "Johnson 2022", "Williams 2023"].map((study) => (
-                <tr key={study}>
-                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{study}</td>
-                  {domains.map((d, i) => (
+              {studies.map((study) => (
+                <tr key={study.id} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 text-sm font-medium text-gray-900">{study.id}</td>
+                  <td className="px-4 py-3 text-center">
+                    <span className="px-2 py-0.5 bg-green-100 text-green-800 rounded text-xs font-medium">
+                      {study.design}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center text-sm text-gray-600">{study.n}</td>
+                  {study.ratings.map((rating, i) => (
                     <td key={i} className="px-2 py-3 text-center">
                       <div
-                        className={`w-6 h-6 mx-auto rounded-full ${
-                          d.rating === "low"
+                        className={`w-6 h-6 mx-auto rounded-full flex items-center justify-center text-white text-xs ${
+                          rating === "low"
                             ? "bg-green-500"
-                            : d.rating === "unclear"
+                            : rating === "unclear"
                             ? "bg-yellow-500"
                             : "bg-red-500"
                         }`}
-                      />
+                        title={rating}
+                      >
+                        {rating === "low" ? "+" : rating === "unclear" ? "?" : "-"}
+                      </div>
                     </td>
                   ))}
                   <td className="px-4 py-3 text-center">
-                    <span className="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-sm font-medium">
-                      Some concerns
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-medium ${
+                        study.overall === "Low risk"
+                          ? "bg-green-100 text-green-800"
+                          : study.overall === "Some concerns"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : "bg-red-100 text-red-800"
+                      }`}
+                    >
+                      {study.overall}
                     </span>
                   </td>
                 </tr>
@@ -915,49 +1077,132 @@ function QualityStep() {
         </div>
 
         {/* Legend */}
-        <div className="mt-4 flex items-center gap-6 text-sm">
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded-full bg-green-500" />
-            <span className="text-gray-600">Low risk</span>
+        <div className="mt-4 flex items-center justify-between">
+          <div className="flex items-center gap-6 text-sm">
+            <div className="flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-green-500 flex items-center justify-center text-white text-xs">+</div>
+              <span className="text-gray-600">Low risk</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-yellow-500 flex items-center justify-center text-white text-xs">?</div>
+              <span className="text-gray-600">Unclear</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-5 h-5 rounded-full bg-red-500 flex items-center justify-center text-white text-xs">-</div>
+              <span className="text-gray-600">High risk</span>
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded-full bg-yellow-500" />
-            <span className="text-gray-600">Some concerns</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="w-4 h-4 rounded-full bg-red-500" />
-            <span className="text-gray-600">High risk</span>
-          </div>
+          <button className="px-3 py-1.5 text-sm bg-primary-600 text-white rounded-lg hover:bg-primary-700 flex items-center gap-1">
+            <Sparkles className="w-4 h-4" />
+            AI Assess All
+          </button>
         </div>
+      </div>
+
+      {/* Sample Size Quality */}
+      <div className="bg-white rounded-xl border border-gray-200 p-6">
+        <h3 className="text-lg font-semibold text-gray-900 mb-4">Sample Size Adequacy</h3>
+        <div className="space-y-3">
+          {studies.map((study) => {
+            const adequacy = study.n >= 500 ? "Adequate" : study.n >= 100 ? "Moderate" : "Small";
+            const color = study.n >= 500 ? "green" : study.n >= 100 ? "yellow" : "red";
+            return (
+              <div key={study.id} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
+                <span className="text-sm font-medium text-gray-900 w-32">{study.id}</span>
+                <div className="flex-1">
+                  <div className="h-3 bg-gray-200 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full bg-${color}-500 rounded-full`}
+                      style={{ width: `${Math.min((study.n / 1000) * 100, 100)}%` }}
+                    />
+                  </div>
+                </div>
+                <span className="text-sm text-gray-600 w-20 text-right">n = {study.n}</span>
+                <span className={`px-2 py-1 rounded text-xs font-medium bg-${color}-100 text-${color}-800 w-24 text-center`}>
+                  {adequacy}
+                </span>
+              </div>
+            );
+          })}
+        </div>
+        <p className="mt-4 text-xs text-gray-500">
+          Sample size adequacy based on typical power requirements: Small (&lt;100), Moderate (100-499), Adequate (500+)
+        </p>
       </div>
 
       {/* GRADE Assessment */}
       <div className="bg-white rounded-xl border border-gray-200 p-6">
-        <h3 className="text-lg font-semibold text-gray-900 mb-4">GRADE Evidence Quality</h3>
-        <div className="space-y-3">
-          {[
-            { outcome: "HbA1c reduction", quality: "High", icon: "+++" },
-            { outcome: "Weight loss", quality: "Moderate", icon: "++" },
-            { outcome: "Adverse events", quality: "Low", icon: "+" },
-          ].map((item) => (
-            <div key={item.outcome} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-              <span className="text-sm font-medium text-gray-900">{item.outcome}</span>
-              <div className="flex items-center gap-2">
-                <span className="text-lg">{item.icon}</span>
-                <span
-                  className={`px-2 py-1 rounded text-sm font-medium ${
-                    item.quality === "High"
-                      ? "bg-green-100 text-green-800"
-                      : item.quality === "Moderate"
-                      ? "bg-yellow-100 text-yellow-800"
-                      : "bg-orange-100 text-orange-800"
-                  }`}
-                >
-                  {item.quality}
-                </span>
-              </div>
-            </div>
-          ))}
+        <div className="flex items-center justify-between mb-4">
+          <div>
+            <h3 className="text-lg font-semibold text-gray-900">GRADE Evidence Quality</h3>
+            <p className="text-sm text-gray-500">Grading of Recommendations Assessment, Development and Evaluation</p>
+          </div>
+          <button className="text-sm text-primary-600 hover:underline">What is GRADE?</button>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-sm">
+            <thead className="bg-gray-50">
+              <tr>
+                <th className="px-4 py-3 text-left font-medium text-gray-700">Outcome</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-700">Studies</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-700">Participants</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-700">Risk of Bias</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-700">Inconsistency</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-700">Indirectness</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-700">Imprecision</th>
+                <th className="px-4 py-3 text-center font-medium text-gray-700">Quality</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {[
+                { outcome: "HbA1c reduction", studies: 3, n: 1570, rob: "Not serious", incon: "Not serious", indir: "Not serious", imprec: "Not serious", quality: "High" },
+                { outcome: "Weight loss", studies: 2, n: 1250, rob: "Not serious", incon: "Not serious", indir: "Not serious", imprec: "Serious", quality: "Moderate" },
+                { outcome: "Adverse events", studies: 3, n: 1570, rob: "Serious", incon: "Not serious", indir: "Not serious", imprec: "Serious", quality: "Low" },
+              ].map((row) => (
+                <tr key={row.outcome} className="hover:bg-gray-50">
+                  <td className="px-4 py-3 font-medium text-gray-900">{row.outcome}</td>
+                  <td className="px-4 py-3 text-center text-gray-600">{row.studies}</td>
+                  <td className="px-4 py-3 text-center text-gray-600">{row.n}</td>
+                  <td className="px-4 py-3 text-center">
+                    <span className={`text-xs ${row.rob === "Not serious" ? "text-green-600" : "text-red-600"}`}>
+                      {row.rob}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span className={`text-xs ${row.incon === "Not serious" ? "text-green-600" : "text-red-600"}`}>
+                      {row.incon}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span className={`text-xs ${row.indir === "Not serious" ? "text-green-600" : "text-red-600"}`}>
+                      {row.indir}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span className={`text-xs ${row.imprec === "Not serious" ? "text-green-600" : "text-red-600"}`}>
+                      {row.imprec}
+                    </span>
+                  </td>
+                  <td className="px-4 py-3 text-center">
+                    <span
+                      className={`px-2 py-1 rounded text-xs font-bold ${
+                        row.quality === "High"
+                          ? "bg-green-100 text-green-800"
+                          : row.quality === "Moderate"
+                          ? "bg-yellow-100 text-yellow-800"
+                          : row.quality === "Low"
+                          ? "bg-orange-100 text-orange-800"
+                          : "bg-red-100 text-red-800"
+                      }`}
+                    >
+                      {row.quality === "High" ? "⊕⊕⊕⊕" : row.quality === "Moderate" ? "⊕⊕⊕○" : row.quality === "Low" ? "⊕⊕○○" : "⊕○○○"} {row.quality}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
